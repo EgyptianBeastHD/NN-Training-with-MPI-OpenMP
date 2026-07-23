@@ -1,10 +1,12 @@
 # Parallel Neural Network Training with MPI
 
+View full LaTeX report [here](https://www.overleaf.com/read/gbsvqpmfckmc#950473).
+
 A from-scratch C++ implementation of data-parallel stochastic gradient descent for feedforward neural networks, with three hand-rolled MPI all-reduce algorithms (tree, ring, halving-doubling) for gradient aggregation. Includes a sequential / OpenMP baseline for comparison.
 
 The point of the project is to make the communication side of distributed training visible, and how the choice of all-reduce algorithm affects per-iteration cost and alpha-beta cost model maps onto real measurements on a modern HPC system.
 
-Trained on MNIST (~235K parameters, ~1.88 MB gradient buffer); benchmarked on Perlmutter CPU nodes. Results are only benchmarked on a single node, multi node Slingshot tests are TODO.
+Trained on MNIST (~235K parameters, ~1.88 MB gradient buffer); benchmarked on Perlmutter CPU nodes. Results are only benchmarked on a single node, multi node Slingshot tests are ~~TODO~~ (displayed on LaTeX [document](https://www.overleaf.com/read/gbsvqpmfckmc#950473)).
 
 ## Results
 
@@ -36,7 +38,7 @@ Per-iteration cost for all four algorithms at P=8 on the same training workload.
 
 `tree` is binomial reduce-to-root + binomial broadcast. `ring` is the standard chunk-by-chunk reduce-scatter / all-gather around a unidirectional ring. `halving_doubling` is Rabenseifner: recursive-halving reduce-scatter followed by recursive-doubling all-gather, falling back to `MPI_Allreduce` when P is not a power of two.
 
-The algorithms operate on a private communicator (created with `MPI_Comm_dup`) so their point-to-point traffic is isolated from other MPI calls in the training loop. This matters: without it, an `MPI_Allreduce` for loss reporting elsewhere in the iteration can interfere with the hand-rolled algorithms' progress in subtle ways.
+The algorithms operate on a private communicator (created with `MPI_Comm_dup`) so their point-to-point traffic is isolated from other MPI calls in the training loop. This matters: without it, an `MPI_Allreduce` for loss reporting elsewhere in the iteration can interfere with the hand-rolled algorithms' progress.
 
 ## Repository layout
 
@@ -65,23 +67,6 @@ download_mnist.py
 - An MPI implementation with `mpicxx` on PATH (Open MPI, MPICH, Cray MPICH)
 - Eigen 3.4
 
-On Mac:
-
-```bash
-brew install open-mpi eigen
-```
-
-On Ubuntu / Debian:
-
-```bash
-sudo apt install libopenmpi-dev libeigen3-dev
-```
-
-Otherwise clone Eigen into the project root (the Makefile auto-detects it):
-
-```bash
-git clone --branch 3.4.0 --depth 1 https://gitlab.com/libeigen/eigen.git
-```
 
 ## Build
 
